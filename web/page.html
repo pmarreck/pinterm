@@ -48,7 +48,20 @@ kbd{border:1px solid #645b79;box-shadow:0 2px #645b79;border-radius:5px;padding:
 .tips p{font-size:16px;line-height:1.9;margin:6px 0}
 #cabinet{background:linear-gradient(140deg,#29233e,#181529);border:1px solid #554967;border-radius:24px;padding:14px;box-shadow:0 14px 0 #07060c,0 20px 60px #080511}
 button,select{border:1px solid #5b536e;border-radius:9px;background:#211d34;color:var(--ink);min-height:44px;padding:6px 10px;font-size:14px}
-button,select,summary{cursor:pointer}
+a,button:enabled,select:enabled,summary,summary *{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+summary{padding:12px 4px;border-radius:6px}
+summary:hover,summary:focus-visible,details[open]>summary{color:var(--cyan);background:#211d34}
+details[open]>summary{box-shadow:inset 0 -2px var(--cyan)}
+#terminal{position:relative;display:block}
+#fallback a{display:inline-block;margin:10px}
+.seed{margin-top:8px;border-top:1px solid var(--line)}
+.seed summary{font:14px var(--mono);color:var(--cyan)}
+.seed label{display:block;margin:.6em 0}
+.seed form{font-size:14px}
+.seed input{font:16px var(--mono);width:calc(100% - 112px);border:1px solid #62597f;border-radius:8px;padding:10px;margin-right:8px;background:#0e0c19;color:white}
+.seed p{color:#ffaecc;overflow-wrap:anywhere}
+#board:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 button:hover,select:hover,button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
 button:active{transform:translateY(2px)}
 :focus-visible{outline:3px solid #ffcf70;outline-offset:3px}
@@ -99,6 +112,25 @@ footer{margin-top:48px;border-top:1px solid var(--line)}
  .brand{letter-spacing:0;gap:4px}
 }
 @media(max-width:390px){header nav a:first-child{display:none}}
+@media(max-width:380px){
+ .strip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+ .strip select{grid-column:1/-1;width:100%;min-height:36px}
+ .strip button{min-height:36px}
+ .note{font-size:10px}
+ #terminal{width:min(100%,33svh)}
+ .controls button{font-size:13px;padding:3px}
+ #native>div,figure{max-width:100%}
+}
+@media(min-width:1800px){
+ header,main,footer{width:min(2760px,94%)}
+ main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 3%;align-items:start}
+ .hero{grid-column:1;grid-row:1;grid-template-columns:44% 52%;gap:4%}
+ #native{grid-column:1;grid-row:2}
+ #guide{grid-column:2;grid-row:1/3;max-height:calc(100svh - 120px);overflow:auto;scrollbar-gutter:stable;position:sticky;top:20px;border-left:1px solid var(--line);padding:0 22px;margin:32px auto 0}
+ .intro,.tips,#native>div{max-width:65ch}
+ #terminal{width:min(100%,47svh)}
+ .strip button,.strip select,.controls button{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -121,28 +153,12 @@ footer{margin-top:48px;border-top:1px solid var(--line)}
 </div>
 </div>
 <section id="cabinet" aria-label="Playable pinball">
+<div id="pin-app" data-page="guide">
 <div id="fallback">
 <img src="./terminal.png" alt="@@ALT@@">
 <p id="status">The live game needs JavaScript and WebAssembly. You can also <a href="#native">play in your terminal</a>.</p>
 </div>
-<div id="screen" hidden>
-<div class="strip">
-<select id="table" aria-label="Start a new game on this table">
-<option>Neon Classic</option> <option>Orbital</option> <option>Iron Horse</option> <option>Graveyard</option> <option>Clockwork</option>
-</select>
-<button id="sound" aria-pressed="false">Sound off</button>
-<button id="pause" aria-pressed="false">Pause</button>
-<button id="reset">Reset</button>
-</div>
-<div id="board" tabindex="0" role="application" aria-label="Pinball. Hold Space to launch, Z and slash to flip, P to pause, M for sound.">
-<div id="terminal" inert aria-hidden="true"></div>
-</div>
-<div class="controls">
-<button id="left" data-key="z" aria-label="Left flipper">◀ Left</button>
-<button id="launch" data-key=" ">Launch</button>
-<button id="right" data-key="/" aria-label="Right flipper">Right ▶</button>
-</div>
-<div class="note"><span>Hold to pull · Release to fire</span> <a href="./">Full screen ↗</a></div>
+<div id="screen" hidden></div>
 </div>
 </section>
 </div>
@@ -164,6 +180,7 @@ footer{margin-top:48px;border-top:1px solid var(--line)}
 </article>
 </main>
 <footer><a href="#cabinet">Back to the table ↑</a><a href="./licenses/">Game and runtime licenses</a></footer>
+<script src="./elm.min.js"></script>
 <script type="module" src="./guide.js"></script>
 </body>
 </html>

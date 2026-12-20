@@ -120,12 +120,15 @@
           dontInstall = true;
           dontFixup = true;
         } // rocEnv);
-        # Static browser build: Roc core as WebAssembly + ghostty-web renderer.
+        frontend = import ./web/elm { inherit pkgs; };
+        frontendTests = import ./web/elm/checks.nix { inherit pkgs; };
+        # Static browser build: Elm controls and the Roc core as WebAssembly.
         web = pkgs.stdenvNoCC.mkDerivation ({
           pname = "pinterm-web";
           version = "0.1.0";
           inherit src;
           PINTERM_WASM = wasm;
+          PINTERM_FRONTEND = frontend;
           nativeBuildInputs = [ pkgs.nodejs pkgs.pandoc pkgs.gnused ];
           buildPhase = ''bash ./build-web --out "$PWD/site"'';
           installPhase = "cp -r site $out";
@@ -136,7 +139,7 @@
         packages = pkgs.lib.optionalAttrs rocSupported {
           default = pinterm;
           inherit pinterm;
-          inherit web wasm;
+          inherit web wasm frontend;
           roc = rocToolchain;
           pinterm-aarch64-macos = pintermMacos;
           pinterm-x86_64-windows = pintermWindows;
@@ -196,6 +199,8 @@
             installPhase = "mkdir -p $out && echo passed > $out/result";
           };
           # The installed command can always find an audio player.
+          elm = frontendTests;
+          frontend = frontend;
           player = pkgs.runCommand "pinterm-player-check" { } ''
             grep -qF "${pkgs.pulseaudio}/bin" ${pinterm}/bin/pinterm
             test -x ${pkgs.pulseaudio}/bin/paplay
@@ -204,6 +209,7 @@
           '';
           test = pkgs.stdenvNoCC.mkDerivation ({
             pname = "pinterm-test";
+            PINTERM_ELM_CHECKS = frontendTests;
             version = "0.1.0";
             inherit src;
             nativeBuildInputs = buildTools ++ testTools ++ [ rocToolchain ];

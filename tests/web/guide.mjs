@@ -51,13 +51,14 @@ export async function checkGuide({ base, send, evalPage, key, waitFor, waitForEv
 	assert(await waitForEvent(/event flip side=right/));
 	assert(await waitFor("audible > 0 && audioStarts === 1", 5000), "expected nonzero PCM");
 	await press("m", "KeyM");
-	assert.equal(await evalPage('document.querySelector("#sound").getAttribute("aria-pressed")'), "false");
+	assert(await waitFor('document.querySelector("#sound").getAttribute("aria-pressed")==="false"', 5000));
 	await press("p", "KeyP");
-	assert(await evalPage('document.querySelector("#pause").getAttribute("aria-pressed")==="true"'));
+	assert(await waitFor('document.querySelector("#pause").getAttribute("aria-pressed")==="true"', 5000));
 	await evalPage('document.querySelector("#reset").click()');
 	assert(await waitFor('window.pinterm.eventLog.some(l=>l.includes("event start")) && !window.pinterm.eventLog.some(l=>l.includes("event launch"))', 5000));
 	assert.equal(await evalPage('document.querySelector("#pause").getAttribute("aria-pressed")'), "false");
 	for (const name of ["ORBITAL", "IRON HORSE", "GRAVEYARD", "CLOCKWORK", "NEON CLASSIC"]) {
+		assert(await waitFor('document.activeElement.id==="board"', 5000));
 		await press("]", "BracketRight");
 		assert(await waitForEvent(new RegExp("event start .*table=" + name)), name);
 	}

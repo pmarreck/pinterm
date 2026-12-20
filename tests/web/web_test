@@ -49,13 +49,25 @@ for t in 1 2 3 4; do
 	check "wasm frame bytes identical to native on table $t" cmp -s "$dir/native-frames-t$t" "$dir/web-frames-t$t"
 done
 
-capture node --test "$root/tests/web/touch.test.mjs" "$root/tests/web/shake.test.mjs" "$root/tests/web/glyphs.test.mjs" "$root/tests/web/score_storage.test.mjs"
-check "touch, shake, glyph and score-storage unit tests ($(grep -E "^. (pass|fail)" <<<"$out" | tr "\n" " "))" [ "$rc" -eq 0 ]
+capture node --test "$root/tests/web/shake.test.mjs" "$root/tests/web/glyphs.test.mjs" "$root/tests/web/score_storage.test.mjs"
+check "shake, glyph and score-storage unit tests ($(grep -E "^. (pass|fail)" <<<"$out" | tr "\n" " "))" [ "$rc" -eq 0 ]
 
+# Gesture grids and timing now run in web/elm/tests/TouchTest.elm.
+check "optimized Elm" [ -s "$site/elm.min.js" ]
+check "Elm license notices" [ -s "$site/licenses/elm-licenses.txt" ]
 # Real browser, real key events.
 if command -v chromium >/dev/null; then
 	capture timeout 90 node "$root/tests/web/browser.mjs" "$site" guide
 	check "interactive README ($err)" [ "$rc" -eq 0 ]
+	capture timeout 120 node "$root/tests/web/browser.mjs" "$site" pages
+	check "Elm routes and recovery ($err)" [ "$rc" -eq 0 ]
+	seed_event="$(sed -n 's/^f=[0-9]* \(event start seed_state=[0-9]* table=NEON CLASSIC\)$/\1/p' <<<"$out")"
+	printf '5 space\n' > "$dir/seed-keys"
+	capture "$bin" --headless --size 56x40 --frames 20 --seed 72891 --script "$dir/seed-keys" --log-out "$dir/seed-events"
+	check "native custom seed" [ "$rc" -eq 0 ]
+	check "seed editor matches the native starting state" bash -c 'test -n "$1" && grep -Fq "$1" "$2"' _ "$seed_event" "$dir/seed-events"
+	capture "$bin" --headless --frames 20 --seed 7x91
+	check "native also rejects the malformed seed" [ "$rc" -eq 2 ]
 	capture timeout 90 node "$root/tests/web/browser.mjs" "$site" check
 	check "browser session ran ($err)" [ "$rc" -eq 0 ]
 	check "start overlay shown before input" grep -q '"overlayBefore":false' <<<"$out"

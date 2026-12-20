@@ -4,6 +4,7 @@
 // Usage: node browser.mjs SITE_DIR_OR_URL COMMAND...
 //   check            play a scripted session; print JSON evidence
 //   guide [PREFIX]   verify the interactive README and optionally save screenshots
+//   pages [PREFIX]   check the three Elm routes, seed editor and recovery
 //   shot OUT.png [N] capture a demo-mode screenshot after gameplay on table N
 import { spawn } from "node:child_process";
 import { writeFileSync, mkdtempSync } from "node:fs";
@@ -107,8 +108,9 @@ async function waitForEvent(re, ms = 10000) {
 }
 
 async function key(k, code, type) {
-	const text = k.length === 1 ? k : undefined;
-	await send("Input.dispatchKeyEvent", { type: type === "down" ? (text ? "keyDown" : "rawKeyDown") : "keyUp", key: k, code, text, windowsVirtualKeyCode: k === " " ? 32 : k.toUpperCase().charCodeAt(0) });
+	const text = k === "Enter" ? "\r" : k.length === 1 ? k : undefined;
+	const codes = { Enter: 13, Space: 32, ArrowLeft: 37, ArrowRight: 39, Slash: 191, BracketRight: 221 };
+	await send("Input.dispatchKeyEvent", { type: type === "down" ? (text ? "keyDown" : "rawKeyDown") : "keyUp", key: k, code, text: type === "down" ? text : undefined, windowsVirtualKeyCode: codes[code] ?? k.toUpperCase().charCodeAt(0) });
 }
 
 try {
@@ -117,6 +119,9 @@ try {
 	if (command === "guide") {
 		const { checkGuide } = await import("./guide.mjs");
 		await checkGuide({base, send, evalPage, key, waitFor, waitForEvent, problems, outPath});
+	} else if (command === "pages") {
+		const { checkPages } = await import("./pages.mjs");
+		await checkPages({base, send, evalPage, key, waitFor, waitForEvent, problems, outPath});
 	} else if (command === "shot") {
 		await send("Page.navigate", { url: `${base}?demo&seed=7&table=${process.argv[5] ?? 0}` });
 		// Capture shortly after a launch so a ball is in play.
@@ -131,7 +136,7 @@ try {
 		await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
 		await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 2, mobile: true });
 		await send("Page.navigate", { url: `${base}?seed=7&diag` });
-		await waitFor("window.pinterm !== undefined", 20000);
+		await waitFor('window.pinterm && !document.getElementById("start").hidden && document.activeElement.id === "board"', 20000);
 		const touchAt = (type, points) => send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i })) });
 		const tap = async (x, y) => { await touchAt("touchStart", [[x, y]]); await touchAt("touchEnd", []); };
 		const swipe = async (x, y0, y1) => {
@@ -186,7 +191,7 @@ try {
 			};
 		}` });
 		await send("Page.navigate", { url: `${base}?seed=7` });
-		await waitFor("window.pinterm !== undefined", 20000);
+		await waitFor('window.pinterm && !document.getElementById("start").hidden && document.activeElement.id === "board"', 20000);
 		const overlayBefore = await evalPage("document.getElementById('start').hidden");
 		await key(" ", "Space", "down"); // dismiss start overlay
 		await key(" ", "Space", "up");

@@ -15,6 +15,8 @@ done
 if [ -z "${PINTERM_WASM:-}" ]; then
 	export PINTERM_WASM="$(nix build "$root#wasm" --no-link --print-out-paths)"
 	[ -s "$PINTERM_WASM/pinterm.wasm" ] || exit 1
+	export PINTERM_FRONTEND="$(nix build "$root#frontend" --no-link --print-out-paths)"
+	[ -s "$PINTERM_FRONTEND/elm.min.js" ] || exit 1
 	exec nix develop "$root" -c "$root/build-web" --out "$site"
 fi
 work="${PINTERM_WASM:?}"
@@ -22,12 +24,13 @@ case "$site" in /*) ;; *) site="$PWD/$site" ;; esac
 
 command rm -rf -- "$site"
 mkdir -p "$site/vendor" "$site/licenses"
-install -m644 "$root/web/site/index.html" "$root/web/site/app.js" "$root/web/site/pinterm-core.js" "$root/web/site/touch-controls.js" "$root/web/site/shake.js" "$root/web/site/glyphs.js" "$root/web/site/score-storage.js" "$site/"
+install -m644 "$root/web/site/index.html" "$root/web/site/app.js" "$root/web/site/pinterm-core.js" "$root/web/site/engine.js" "$root/web/site/devices.js" "$root/web/site/shake.js" "$root/web/site/glyphs.js" "$root/web/site/score-storage.js" "$site/"
 install -m644 "$root/web/site/terminal.js" "$root/web/site/audio.js" "$root/web/site/guide.js" "$root/docs/terminal.png" "$root/web/site/icon.png" "$site/"
-(cd "$root" && node web/generate.mjs "$site")
+install -m644 "$PINTERM_FRONTEND/elm.min.js" "$site/"
+install -m644 "$PINTERM_FRONTEND/elm-licenses.txt" "$site/licenses/"
 install -m644 "$work/pinterm.wasm" "$site/pinterm.wasm"
 # Content-addressed build id: changes whenever a script or the core changes.
-build_id="$(cd "$site" && cat app.js terminal.js audio.js guide.js pinterm-core.js touch-controls.js shake.js glyphs.js score-storage.js pinterm.wasm | sha256sum | cut -c1-12)"
+build_id="$(cd "$site" && cat elm.min.js app.js engine.js devices.js terminal.js audio.js guide.js pinterm-core.js shake.js glyphs.js score-storage.js pinterm.wasm | sha256sum | cut -c1-12)"
 printf '%s\n' "$build_id" >"$site/build-id.txt"
 sed -i "s|<meta name=\"pinterm-build\" content=\"dev\">|<meta name=\"pinterm-build\" content=\"$build_id\">|" "$site/index.html"
 cp "$PINTERM_GHOSTTY_WEB"/dist/*.js "$site/vendor/"
@@ -36,19 +39,10 @@ chmod 644 "$site"/vendor/*
 install -m644 "$root/LICENSE" "$site/licenses/pinterm-MIT.txt"
 install -m644 "$PINTERM_GHOSTTY_WEB/LICENSE" "$site/licenses/ghostty-web-MIT.txt"
 install -m644 "$PINTERM_ROC_SOURCE_DIR/LICENSE" "$site/licenses/Roc-UPL.txt"
-cat >"$site/licenses/index.html" <<'HTML'
-<!doctype html><meta charset="utf-8"><title>pinterm licenses</title>
-<style>body{background:#07050e;color:#c9c3e6;font:15px/1.6 ui-monospace,monospace;padding:2em}a{color:#00e5ff}</style>
-<h1>Licenses</h1>
-<ul>
-<li><a href="pinterm-MIT.txt">pinterm</a> (MIT)</li>
-<li><a href="ghostty-web-MIT.txt">ghostty-web</a> (MIT), libghostty terminal emulation compiled to WebAssembly</li>
-<li><a href="Roc-UPL.txt">Roc</a> (UPL 1.0), compiler builtins linked into pinterm.wasm</li>
-</ul>
-HTML
+(cd "$root" && node web/generate.mjs "$site")
 install -m644 "$root/web/pages.nix" "$site/flake.nix"
 mkdir -p "$site/.checks"
-install -m644 "$root/tests/web/browser.mjs" "$root/tests/web/guide.mjs" "$site/.checks/"
+install -m644 "$root/tests/web/browser.mjs" "$root/tests/web/guide.mjs" "$root/tests/web/pages.mjs" "$site/.checks/"
 printf "%s\n" checks.x86_64-linux.browser >"$site/.push-checks"
 touch "$site/.nojekyll"
 echo "built web site in $site" >&2

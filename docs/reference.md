@@ -25,6 +25,14 @@ Play at **<https://pmarreck.github.io/pinterm/>**.
 `index.html`. Use `?seed=N` for a repeatable game, `?table=N` to open on a
 given table (0 to 4) and `?demo` for a self-playing attract mode.
 
+The [interactive README](https://pmarreck.github.io/pinterm/README.html)
+starts on Neon Classic with seed 7. Open **Game seed**, enter a whole
+number from 0 to 9007199254740991 and choose **Play seed**. Copy the
+resulting URL to share that starting position. **Full screen** carries
+the selected table and seed into the full game. The guide never reads or
+writes saved scores. Use the native program for file-based replays, sound
+capture and the full range of 64-bit seeds.
+
 On phones and tablets, touch and hold the lower-left or lower-right corner
 for the flippers, and swipe down anywhere else to pull the plunger; a longer
 swipe (about a third of the screen) launches harder. Between games, swipe left
@@ -185,7 +193,8 @@ src/Input.roc         byte/escape-sequence/kitty-protocol decoder
 src/Render.roc        half-block rasterizer, panel, color fallbacks, diff encoder
 src/Audio.roc         chiptune voices and mixer
 web/platform/         browser platform: wasm32 host, boxed state, output buffers
-web/site/             page shell: ghostty-web terminal, keys, Web Audio
+web/elm/              browser interface, key and gesture handling, Elm tests
+web/site/             WASM bridge, ghostty-web terminal and device adapters
 ```
 
 Everything above the C host is a pure function. Each frame, `Loop.frame`
@@ -202,8 +211,9 @@ emitted as an ELF RELRO section, which the native linker requires.
 The Roc core is compiled
 a second time, for `wasm32`, against a small web platform (`web/platform/`):
 a freestanding C host with a free-list allocator and buffers that JavaScript
-reads and writes. JavaScript keeps the game state between animation frames
-and calls the same `Loop.frame` the terminal build uses.
+reads and writes. Elm drives the frame clock, inputs and page state.
+The WebAssembly module holds the game state and runs the same `Loop.frame`
+the terminal build uses.
 [ghostty-web](https://github.com/coder/ghostty-web), Ghostty's terminal
 emulator compiled to WebAssembly, displays the ANSI output. The core's PCM
 plays through Web Audio. Browsers report real key releases, so the page
@@ -241,6 +251,7 @@ Feed frames 1 through 178 in order to a 100×40 libghostty terminal with wrappin
 
 `./test` runs:
 
+- optimized Elm compilation, formatting, gesture and protocol tests, and elm-review
 - the Roc expectations (physics, game flow, input decoding, rendering, audio
   synthesis and the per-frame loop);
 - CLI checks;
@@ -269,4 +280,4 @@ is pleasant still takes a human player.
 
 MIT. See [LICENSE](../LICENSE). The native and web packages also include the
 license of Roc (UPL 1.0, for compiler builtins linked into the game), and the
-web site includes ghostty-web's MIT license.
+web site includes ghostty-web's MIT license and the Elm package notices.
