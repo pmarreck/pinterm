@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pinterm · Play terminal pinball</title>
+<meta name="description" content="Play five pinball tables in your terminal or browser.">
+<link rel="icon" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="canonical" href="https://pmarreck.github.io/pinterm/README.html">
+<meta property="og:title" content="pinterm · Play terminal pinball">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pmarreck.github.io/pinterm/README.html">
+<meta property="og:description" content="Play five pinball tables in your terminal or browser.">
+<meta property="og:image" content="https://pmarreck.github.io/pinterm/terminal.png">
+<meta property="og:image:width" content="1232">
+<meta property="og:image:height" content="992">
+<meta property="og:image:alt" content="A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pinterm · Play terminal pinball">
+<meta name="twitter:description" content="Play five pinball tables in your terminal or browser.">
+<meta name="twitter:image" content="https://pmarreck.github.io/pinterm/terminal.png">
+<meta name="twitter:image:alt" content="A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three.">
+<script type="application/json" id="frontmatter">{"schema":1,"kind":"guide","title":"pinterm","sources":["README.md","docs/reference.md"],"demo":"pinterm.wasm"}</script>
+<style>
+:root{color-scheme:dark;--ink:#fbf4dc;--cyan:#67f5e1;--pink:#ff659d;--line:#393549;--mono:"Berkeley Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0c19;color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+header,main,footer{width:min(1120px,92%);margin:auto}
+header,footer,.strip,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header,footer{padding:18px 0;font:14px var(--mono)}
+header{border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:.14em;text-transform:uppercase}
+a{color:var(--cyan);text-underline-offset:.22em}
+a:hover{color:white}
+nav a,header a{text-decoration:none}
+nav{gap:26px}
+.hero{display:grid;grid-template-columns:1fr 44%;gap:6%;align-items:center;padding:clamp(20px,4vh,56px) 0}
+.hero>*{min-width:0}
+h1{margin:8px 0 26px;font:italic 1000 clamp(72px,9vw,119px)/.98 system-ui,sans-serif;letter-spacing:-.079em;text-shadow:-3px 4px 0 #ca346e,-6px 8px 0 #592456}
+h1 span{color:var(--cyan)}
+.eyebrow,figcaption,footer,.note{font:13px/1.5 var(--mono);color:#bfb8d5}
+.eyebrow{color:var(--pink);letter-spacing:.15em;text-transform:uppercase}
+.intro{font-size:clamp(17px,1.55vw,21px);max-width:46ch}
+.dashes{height:6px;display:block;width:120px;transform:skew(-25deg);background:repeating-linear-gradient(to right,var(--pink) 0 12px,transparent 12px 16px);margin:28px 0}
+kbd,code,pre,button,select{font-family:var(--mono)}
+kbd{border:1px solid #645b79;box-shadow:0 2px #645b79;border-radius:5px;padding:.15em .5em;background:#201c34;color:#fff}
+.tips p{font-size:16px;line-height:1.9;margin:6px 0}
+#cabinet{background:linear-gradient(140deg,#29233e,#181529);border:1px solid #554967;border-radius:24px;padding:14px;box-shadow:0 14px 0 #07060c,0 20px 60px #080511}
+button,select{border:1px solid #5b536e;border-radius:9px;background:#211d34;color:var(--ink);min-height:44px;padding:6px 10px;font-size:14px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover,button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #ffcf70;outline-offset:3px}
+.strip,.controls{gap:6px}
+select{flex:1;min-width:0}
+#board{background:#07050e;border-radius:10px;margin:12px 0;display:grid;place-items:center;overflow:hidden;position:relative}
+#board:focus{outline:1px solid #67f5e172}
+#terminal{width:min(100%,40svh);aspect-ratio:7/10;overflow:hidden;pointer-events:none}
+#terminal canvas{width:100%!important;height:100%!important;display:block}
+.controls button{flex:1;min-height:52px;font-weight:bold;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px #080711}
+.controls #launch{background:#ffcb69;color:#1c142a}
+.controls #left,.controls #right{color:var(--cyan);background:#29253f}
+.note{display:flex;justify-content:space-between;margin:16px 3px 0;gap:8px}
+img{max-width:100%;height:auto}
+#native{border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 46%;align-items:center;gap:5%;padding:54px 0;margin:28px 0 42px}
+h2,h3{line-height:1.15;letter-spacing:-.035em;margin:1.5em 0 .5em}
+h2{font-size:clamp(28px,4vw,42px)}
+#native h2{margin-top:10px}
+figure{margin:0}
+figure img,#fallback img{border-radius:10px}
+pre{padding:16px;background:#07050e;border-left:3px solid var(--cyan);font-size:14px;overflow:auto;color:#eae5fd}
+#native pre{white-space:pre-wrap;color:var(--cyan)}
+article,#native>div{min-width:0;overflow-wrap:anywhere}
+article{max-width:820px;margin:auto;color:#ded9ed}
+article h2,article h3,summary{color:var(--ink)}
+article h3{font-size:25px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 6px}
+th{color:var(--cyan)}
+td:first-child{width:23%}
+summary{font-weight:bold;font-size:22px}
+footer{margin-top:48px;border-top:1px solid var(--line)}
+@media(max-width:800px){
+ header{padding:10px 0;font-size:12px}nav{gap:12px}
+ .hero,#native{display:flex;flex-direction:column;gap:20px}
+ .hero{padding:16px 0}
+ .copy{display:contents}
+ h1{font-size:56px;margin:0 0 4px}
+ #cabinet{width:min(100%,460px);padding:10px;order:1;border-radius:18px}
+ .intro,.tips{order:2;width:100%}
+ .copy .eyebrow,.dashes{display:none}
+ #terminal{width:min(100%,38svh)}
+ .strip button,.strip select{font-size:12px;padding:4px}
+ .controls button{font-size:14px;padding:4px;min-height:46px}
+ .note{font-size:11px}
+ #native{padding:30px 0}
+ table,pre{font-size:13px}td,th{padding:7px 3px}
+ .brand{letter-spacing:0;gap:4px}
+}
+@media(max-width:390px){header nav a:first-child{display:none}}
+</style>
+</head>
+<body>
+<header>
+<b class="brand"><img src="./icon.png" width="32" height="32" alt=""> pinterm</b>
+<nav><a href="#native">Terminal</a><a href="#guide">Guide</a><a href="https://github.com/pmarreck/pinterm">GitHub ↗</a></nav>
+</header>
+<main>
+<div class="hero">
+<div class="copy">
+<div class="eyebrow">Five tables &nbsp; / &nbsp; Three balls</div>
+<h1>pin<span>term</span></h1>
+<div class="intro"><p>Play five pinball tables in your terminal or browser. Build a freight train, thread a wormhole or light the lock for two-ball multiball. Each table has its own synthesized sound effects. Hit the center bumper on Neon Classic for your first 100 points.</p>
+</div>
+<span class="dashes"></span>
+<div class="tips">
+<p>Hold <kbd>Space</kbd> and release to launch.</p>
+<p>Flip with <kbd>Z</kbd> and <kbd>/</kbd> or the arrow keys.</p>
+<p>Press <kbd>T</kbd> to nudge and <kbd>H</kbd> for table rules.</p>
+<p>Changing tables starts a fresh game. Scores stay in this tab.</p>
+</div>
+</div>
+<section id="cabinet" aria-label="Playable pinball">
+<div id="fallback">
+<img src="./terminal.png" alt="A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three.">
+<p id="status">The live game needs JavaScript and WebAssembly. You can also <a href="#native">play in your terminal</a>.</p>
+</div>
+<div id="screen" hidden>
+<div class="strip">
+<select id="table" aria-label="Start a new game on this table">
+<option>Neon Classic</option> <option>Orbital</option> <option>Iron Horse</option> <option>Graveyard</option> <option>Clockwork</option>
+</select>
+<button id="sound" aria-pressed="false">Sound off</button>
+<button id="pause" aria-pressed="false">Pause</button>
+<button id="reset">Reset</button>
+</div>
+<div id="board" tabindex="0" role="application" aria-label="Pinball. Hold Space to launch, Z and slash to flip, P to pause, M for sound.">
+<div id="terminal" inert aria-hidden="true"></div>
+</div>
+<div class="controls">
+<button id="left" data-key="z" aria-label="Left flipper">◀ Left</button>
+<button id="launch" data-key=" ">Launch</button>
+<button id="right" data-key="/" aria-label="Right flipper">Right ▶</button>
+</div>
+<div class="note"><span>Hold to pull · Release to fire</span> <a href="./">Full screen ↗</a></div>
+</div>
+</section>
+</div>
+<section id="native">
+<div>
+<span class="eyebrow">Linux / Nix</span>
+<h2>Play in a terminal</h2>
+<p>With Nix flakes enabled, run this command. Pick a table with the bracket keys and press Space to start.</p>
+<pre><code>nix run github:pmarreck/pinterm</code></pre>
+<p>The browser runs the same Roc game locally in WebAssembly. The <a href="https://github.com/pmarreck/pinterm/blob/yolo/tests/web/web_test">replay tests</a> compare every frame and game event on all five tables.</p>
+</div>
+<figure><a href="./terminal.png"><img src="./terminal.png" width="1232" height="992" alt="A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three."></a>
+<figcaption>Terminal replay · Neon Classic · Frame 178</figcaption></figure>
+</section>
+<article id="guide">
+<details open><summary>Player and developer reference</summary>
+
+
+<h2 id="build-from-source">Build from source</h2>
+<p>With <a href="https://nixos.org/">Nix</a> (flakes enabled):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./build</span>          <span class="co"># optimized build; publishes bin/linux/&lt;arch&gt;/pinterm</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./bin/pinterm</span>    <span class="co"># play (builds first if needed)</span></span></code></pre></div>
+<p>The Roc compiler builds only on Linux, so the macOS and Windows binaries are cross-compiled there: <code>./build --target aarch64-macos</code> writes <code>out/aarch64-macos/release/bin/pinterm</code>, and <code>--target x86_64-windows</code> or <code>--target aarch64-windows</code> write <code>out/&lt;target&gt;/release/bin/pinterm.exe</code>. Copy the file to that machine. On Windows, run it in Windows Terminal or any console with VT support (Windows 10 1809 or later).</p>
+<h2 id="full-browser-game">Full browser game</h2>
+<p>Play at <strong><a href="https://pmarreck.github.io/pinterm/">https://pmarreck.github.io/pinterm/</a></strong>.</p>
+<p><code>nix build .#web</code> (or <code>./build-web</code>) produces a static site in <code>result/</code> (or <code>out/web/</code>). Serve it with any static file server and open <code>index.html</code>. Use <code>?seed=N</code> for a repeatable game, <code>?table=N</code> to open on a given table (0 to 4) and <code>?demo</code> for a self-playing attract mode.</p>
+<p>On phones and tablets, touch and hold the lower-left or lower-right corner for the flippers, and swipe down anywhere else to pull the plunger; a longer swipe (about a third of the screen) launches harder. Between games, swipe left or right to change tables. A firm bump of the device nudges the table; iOS asks for motion permission after the first touch. In portrait the table fills the screen with a compact score bar on top.</p>
+<h3 id="controls">Controls</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>z</code> or Left arrow</td>
+<td>left flipper</td>
+</tr>
+<tr>
+<td><code>/</code> or Right arrow</td>
+<td>right flipper</td>
+</tr>
+<tr>
+<td>Space or Down arrow</td>
+<td>plunger: hold to pull, release to launch (a tap launches at full power on terminals without release events)</td>
+</tr>
+<tr>
+<td><code>t</code> or Up arrow</td>
+<td>nudge the table (nudge too often and the table tilts)</td>
+</tr>
+<tr>
+<td><code>[</code> / <code>]</code>, or PageUp / PageDown</td>
+<td>previous / next table (between games)</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>pause</td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>mute or unmute</td>
+</tr>
+<tr>
+<td><code>h</code> or <code>?</code></td>
+<td>help</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>new game</td>
+</tr>
+<tr>
+<td><code>q</code>, Esc or Ctrl-C</td>
+<td>quit</td>
+</tr>
+<tr>
+<td>Ctrl-Z</td>
+<td>suspend (resume with <code>fg</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tables">Tables</h3>
+<p>Five tables, each with its own shape, toys, background art, sound palette and high score. Flipper physics is identical on every table, so skill carries over. Change tables between games. The old table slides off and the new one slides in.</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Shape and toys</th>
+<th>Look and sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classic</td>
+<td>P-I-N lanes, three pop bumpers, T-E-R-M stand-up targets, a center saucer</td>
+<td>neon grid, arcade bleeps</td>
+</tr>
+<tr>
+<td>Orbital</td>
+<td>a full orbit loop over the top with a spinner at its crest; no slingshots, wider flippers with a center post; a wormhole from mid-field to the top lanes; I-G-N-I-T-E drop targets guarding a black-hole saucer</td>
+<td>starfield and ringed planet, echoing space tones</td>
+</tr>
+<tr>
+<td>Iron Horse</td>
+<td>a train that shuttles across mid-field (every third hit adds a car), two crossing ramps that add cars too, a third flipper on the left wall, and a left-outlane kickback that W-E-S-T relights</td>
+<td>winding rail track, steam whistles</td>
+</tr>
+<tr>
+<td>Graveyard</td>
+<td>steeper; three ghost bumpers that fade in and out of the world, a ghost magnet that grabs and flings the ball, R-I-P drop targets, the SOUL ramp and an upper right flipper</td>
+<td>moon, tombstones and fog, detuned minor-key sounds</td>
+</tr>
+<tr>
+<td>Clockwork</td>
+<td>an hourglass: the upper chamber (G-E-A-R lanes, a spinning rotor, the saucer) funnels to a waist guarded by a second flipper pair, above a spinner and T-O-C-K targets</td>
+<td>brass gears, ticks and chimes</td>
+</tr>
+</tbody>
+</table>
+<p>The alternates are original layouts in the style of classic digital tables: Orbital after <em>Ignition</em> from Pinball Dreams (1992) and <em>Space Cadet</em> from 3D Pinball for Windows, Iron Horse after the Old West train table <em>Steel Wheel</em>, and Graveyard after <em>Nightmare</em>, both also from Pinball Dreams. Clockwork is new. The sources found did not document those playfields exactly, so these borrow themes and features rather than geometry. Press <code>h</code> in game for the current table's rules.</p>
+<h3 id="rules">Rules</h3>
+<p>You have three balls. Pop bumpers score 100 and slingshots 10, times the bonus multiplier. Rolling through all of a table's top lanes raises the multiplier, up to x5. The flippers rotate which lanes are lit. Completing the table's target bank (stand-up or drop targets), or on Iron Horse adding four train cars (each ramp, or every third train hit), lights the lock saucer, and putting a ball into the lit saucer starts two-ball multiball. A ramp scores 1,000 times the ramp combo (ramps within 4 seconds of each other count up) and raises the jackpot; during multiball a ramp also scores a super jackpot of half the jackpot. Spinners score more the faster the ball passes, the train scores 1,000 per hit, and a magnet capture scores 500. During multiball, each saucer shot scores a growing jackpot. Scoring several hits within about 1.5 seconds builds a combo. A blinking top lane at launch is a skill shot. Each ball gets one ball save shortly after launch. End-of-ball bonus counts your hits, unless you tilted.</p>
+<p>Each table keeps its own top-five score list, shown between games. A score that makes the list asks for three initials, arcade style: the left flipper cycles the letter under the cursor (space, A-Z, 0-9, then _ - * ! ?) and the right flipper moves to the next letter, wrapping after the third. The entry locks in after 10 seconds without a flipper press, or after three cursor moves in a row without changing a letter.</p>
+<h3 id="saved-high-scores">Saved high scores</h3>
+<p>The terminal build saves the lists to <code>--scores PATH</code>, else <code>$PINTERM_SCORES</code>, else <code>$XDG_DATA_HOME/pinterm/scores.txt</code> (normally <code>~/.local/share/pinterm/scores.txt</code>). The code also has the macOS location (<code>~/Library/Application Support/pinterm/scores.txt</code>) and the Windows one (<code>%APPDATA%\pinterm\scores.txt</code>), with cross-builds described below. Headless replays never use a default location, so tests cannot touch real scores. The full browser game keeps the same file in <code>localStorage</code>; the self-playing demo and interactive README never save.</p>
+<p>The file is plain text: a <code>pinterm scores 1</code> header line, then one line of <a href="https://github.com/pmarreck/printable-binary">printable-binary</a> glyphs. The glyphs encode a 4-byte nonce and the scores encrypted with TEA (the Tiny Encryption Algorithm) in counter mode. The scores are a short text list with the BLAKE3 hash of that list appended as hex. The key is in the source, so this keeps casual edits out rather than providing secrecy. Saves replace the file atomically. A file that fails to decode or verify is renamed to <code>scores.txt.bad-&lt;unix time&gt;</code> and kept, and pinterm starts with empty lists.</p>
+<h3 id="options">Options</h3>
+<pre class="text"><code>--ascii, --simple   plain ASCII glyphs and no color
+--no-color          monochrome
+--colors MODE       truecolor | 256 | 16 | mono (default: detected from TERM/COLORTERM)
+--mute / --sound    sound off / force sound on (sound is off by default over SSH)
+--seed N            deterministic randomness
+--fps N             frame rate, 20-120 (default 60)
+--scores PATH       high-score file (default: see &quot;Saved high scores&quot; above)
+--about, --help</code></pre>
+<p><code>PINTERM_MUTE=1</code> also disables sound. <code>PINTERM_SCORES=PATH</code> sets the high-score file (<code>--scores</code> takes precedence). Run <code>pinterm --help</code> for the headless replay options used by the tests.</p>
+<h2 id="terminal-and-audio-compatibility">Terminal and audio compatibility</h2>
+<ul>
+<li><strong>Keyboard.</strong> Most terminals report key presses but not key releases. In that case a flipper stays up for about 0.4 seconds per press, and holding the key extends that through autorepeat. Terminals that support the <a href="https://sw.kovidgoyal.net/kitty/keyboard-protocol/">kitty keyboard protocol</a> (kitty, foot, WezTerm, Ghostty and others) report releases, and pinterm then follows your fingers exactly.</li>
+<li><strong>Display.</strong> The table scales to fit the terminal; 80x24 works and larger is nicer. Below 36x14 the game asks you to enlarge the window. Color falls back from 24-bit to 256 colors, 16 colors, monochrome blocks, or plain ASCII. Only changed cells are redrawn, so the game also plays well over SSH.</li>
+<li><strong>Sound.</strong> Audio is mono 16-bit PCM at 22050 Hz, synthesized in Roc and streamed to the first player found: <code>pw-play</code> (PipeWire), <code>paplay</code> (PulseAudio) or <code>aplay</code> (ALSA). The Nix package also brings its own <code>paplay</code> as a last resort, so systems that run a PulseAudio server without client tools (such as WSLg on Windows) still get sound. On macOS the host plays through CoreAudio instead, and on Windows through waveOut, both in-process. With no player and no server, the game is silent. pinterm never changes system audio settings.</li>
+<li><strong>Cleanup.</strong> The terminal is restored after a normal quit, Ctrl-C, SIGTERM, a crash signal, or suspend.</li>
+</ul>
+<h2 id="platform-support">Platform support</h2>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web browser (WebAssembly)</td>
+<td>built and tested in headless Chromium; identical frames to the terminal build</td>
+</tr>
+<tr>
+<td>Linux x86_64</td>
+<td>built and tested (static musl binary)</td>
+</tr>
+<tr>
+<td>Linux aarch64</td>
+<td>build script supports it; not yet verified</td>
+</tr>
+<tr>
+<td>macOS aarch64</td>
+<td>cross-compiled from Linux with <code>./build --target aarch64-macos</code>; CI runs the binary-level tests on an Apple Silicon Mac and requires its replays to match the Linux build byte for byte. Building on a Mac waits on the pinned Roc compiler's Nix package, which is marked broken on Darwin</td>
+</tr>
+<tr>
+<td>macOS x86_64</td>
+<td>the <code>x64mac</code> Roc target links and headless runs work under Rosetta; not built by <code>./build</code> or CI</td>
+</tr>
+<tr>
+<td>Windows x86_64</td>
+<td>cross-compiled from Linux with <code>./build --target x86_64-windows</code>; CI runs the binary-level tests under Wine (not the pseudo-terminal sessions) and requires its replays to match the Linux build byte for byte. Interactive play in a real Windows console not yet verified</td>
+</tr>
+<tr>
+<td>Windows aarch64</td>
+<td>cross-compiled from the same source, and CI builds it on every push; nothing runs it yet</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-it-works">How it works</h2>
+<pre class="text"><code>host/pinterm.c        CLI, frame clock, headless replay, score files (portable)
+host/platform_*.c     terminal raw mode, input, signals, audio: POSIX and Windows
+host/audio_*.c        CoreAudio queue (macOS) and sample ring (Windows waveOut)
+   │  ▲  (tick packet: clock, size, flags, raw input bytes)
+   ▼  │  (frame bytes, PCM samples, event log lines)
+platform/             Roc platform: hosted functions and allocator shim
+src/Loop.roc          one pure step per frame: decode -&gt; Game.step -&gt; render -&gt; mix
+src/Game.roc          state machine, physics and scoring (fixed 1/480 s substeps)
+src/Physics.roc       circle-vs-capsule contact, moving-flipper impulses
+src/Table.roc         table geometry shared by physics and rendering
+src/Input.roc         byte/escape-sequence/kitty-protocol decoder
+src/Render.roc        half-block rasterizer, panel, color fallbacks, diff encoder
+src/Audio.roc         chiptune voices and mixer
+web/platform/         browser platform: wasm32 host, boxed state, output buffers
+web/site/             page shell: ghostty-web terminal, keys, Web Audio</code></pre>
+<p>Everything above the C host is a pure function. Each frame, <code>Loop.frame</code> takes the previous state and the host's tick packet and returns the next state, the bytes to draw, the audio samples and log lines. Because of that, nearly everything is tested without a terminal.</p>
+<p>The Roc compiler is pinned to upstream revision <code>1a4df199</code> through <code>flake.nix</code>, with a small patch: readonly data that holds pointers is emitted as an ELF RELRO section, which the native linker requires.</p>
+<h2 id="the-browser-build">The browser build</h2>
+<p>The Roc core is compiled a second time, for <code>wasm32</code>, against a small web platform (<code>web/platform/</code>): a freestanding C host with a free-list allocator and buffers that JavaScript reads and writes. JavaScript keeps the game state between animation frames and calls the same <code>Loop.frame</code> the terminal build uses. <a href="https://github.com/coder/ghostty-web">ghostty-web</a>, Ghostty's terminal emulator compiled to WebAssembly, displays the ANSI output. The core's PCM plays through Web Audio. Browsers report real key releases, so the page sends the same kitty-protocol release sequences a capable terminal would, and the flippers follow your fingers exactly.</p>
+<p>The site is published to GitHub Pages from the <code>gh-pages</code> branch by <code>./deploy-web</code>. It builds <code>.#web</code> with Nix from a clean checkout whose <code>HEAD</code> is already on <code>origin/yolo</code>, records that source commit in the deploy commit, and does nothing if the site is unchanged.</p>
+<p>The test suite replays the same seeded input through the native terminal host and through the WebAssembly module under Node.js, and requires identical event logs and identical frame bytes. It also loads the built page in headless Chromium and plays it with real keyboard events.</p>
+<h2 id="reproduce-the-terminal-frame">Reproduce the terminal frame</h2>
+<p>From the repository root after building on Linux, run this in a fresh output directory by choosing unused paths for the two files.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;5 space\n6 release-space\n30 space\n80 release-space\n130 z\n135 release-z\n&#39;</span> <span class="op">&gt;</span> keys.txt</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./bin/pinterm</span> <span class="at">--headless</span> <span class="at">--mute</span> <span class="at">--colors</span> truecolor <span class="at">--size</span> 100x40 <span class="at">--frames</span> 350 <span class="dt">\</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--seed</span> 7 <span class="at">--script</span> keys.txt <span class="at">--frames-out</span> replay.ansi</span></code></pre></div>
+<p>Feed frames 1 through 178 in order to a 100×40 libghostty terminal with wrapping off, stripping the frame separators. The capture uses Cobalt2, locally installed Berkeley Mono and the block and ball shapes from <code>web/site/glyphs.js</code>. The white flash marks the first 100 points.</p>
+<h2 id="tests">Tests</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./test</span>             <span class="co"># everything; rebuilds only if a linked input changed</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./test</span> <span class="at">--rebuild</span>   <span class="co"># force the optimized build</span></span></code></pre></div>
+<p><code>./test</code> runs:</p>
+<ul>
+<li>the Roc expectations (physics, game flow, input decoding, rendering, audio synthesis and the per-frame loop);</li>
+<li>CLI checks;</li>
+<li>headless scripted replays that play to game over and must reproduce the same event log from the same seed;</li>
+<li>PCM capture checks;</li>
+<li>real pseudo-terminal sessions confirming that terminal state is restored after quit, signals and suspend/resume;</li>
+<li>the browser build: a native-versus-WebAssembly differential replay and a headless Chromium session driven by real keyboard events.</li>
+</ul>
+<p>Continuous integration runs on Mechatron Prime CI, a self-hosted Nix build service. For every push it builds the Linux and web packages, runs <code>./test --prebuilt</code> against those packages (<code>checks.x86_64-linux.test</code>), and runs <code>tests/platform/suite</code> on a Mac against the cross-compiled macOS binary (<code>checks.aarch64-darwin.test</code>) and under Wine against the Windows x86_64 binary (<code>checks.x86_64-linux.windows</code>). That suite runs every test of the finished binary (the pseudo-terminal sessions only on the Mac) and a differential that requires each build to reproduce the Linux build's event log, frames and audio exactly. The Windows arm64 binary is built on every push but not run.</p>
+<p>The tests check that the game works. Whether it is fun to play and the sound is pleasant still takes a human player.</p>
+<h2 id="license">License</h2>
+<p>MIT. See <a href="https://github.com/pmarreck/pinterm/blob/yolo/LICENSE">LICENSE</a>. The native and web packages also include the license of Roc (UPL 1.0, for compiler builtins linked into the game), and the web site includes ghostty-web's MIT license.</p>
+
+</details>
+</article>
+</main>
+<footer><a href="#cabinet">Back to the table ↑</a><a href="./licenses/">Game and runtime licenses</a></footer>
+<script type="module" src="./guide.js"></script>
+</body>
+</html>

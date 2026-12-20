@@ -1,11 +1,11 @@
 // Browser shell for pinterm: libghostty (ghostty-web) renders the exact ANSI
 // frames the Roc core produces, key events become the same input bytes a
 // kitty-protocol terminal would send, and the core's PCM plays via Web Audio.
-import { Ghostty, Terminal, FitAddon } from "./vendor/ghostty-web.js";
-import { loadGame, keyEventBytes, SAMPLE_RATE, FLAG_RESIZED } from "./pinterm-core.js";
+import { openTerminal } from "./terminal.js";
+import { loadGame, keyEventBytes, FLAG_RESIZED } from "./pinterm-core.js";
 import { createTouchControls } from "./touch-controls.js";
 import { createShakeDetector } from "./shake.js";
-import { drawCellGlyph, GLYPHS, snapRect } from "./glyphs.js";
+import { createAudio } from "./audio.js";
 import { createScoreStore } from "./score-storage.js";
 
 const params = new URLSearchParams(location.search);
@@ -25,53 +25,7 @@ const fontSize = () => {
 	return Math.max(8, Math.floor(Math.min(innerWidth / (cols * 0.62), innerHeight / (42 * 1.22))));
 };
 
-const ghostty = await Ghostty.load("./vendor/ghostty-vt.wasm");
-const term = new Terminal({
-	ghostty,
-	fontSize: fontSize(),
-	fontFamily: "'DejaVu Sans Mono', 'Menlo', 'Consolas', ui-monospace, monospace",
-	cursorBlink: false,
-	disableStdin: true,
-	scrollback: 0,
-	theme: { background: "#07050e", foreground: "#c9c3e6" },
-});
-const fit = new FitAddon();
-term.loadAddon(fit);
-term.open(container);
-// Draw the playfield glyphs as shapes rather than font text, and snap every
-// filled rectangle (cell backgrounds, row clears) to device pixels so cells
-// tile without seams (see glyphs.js). While ghostty-web renders one of those
-// glyph cells its fillText is replaced by the procedural drawing, so colors,
-// faint and selection handling still come from ghostty-web itself.
-{
-	const renderer = term.renderer, ctx = renderer.ctx;
-	const fillRect = ctx.fillRect, fillText = ctx.fillText;
-	ctx.fillRect = (x, y, w, h) => fillRect.apply(ctx, snapRect(x, y, w, h, renderer.devicePixelRatio));
-	const renderCellText = renderer.renderCellText;
-	const custom = new Set(GLYPHS);
-	renderer.renderCellText = function (cell, col, row) {
-		if (!custom.has(cell.codepoint) || cell.grapheme_len > 0) return renderCellText.call(this, cell, col, row);
-		ctx.fillText = (...args) => drawCellGlyph(ctx, cell.codepoint, col, row, this.metrics, this.devicePixelRatio) || fillText.apply(ctx, args);
-		try { return renderCellText.call(this, cell, col, row); } finally { ctx.fillText = fillText; }
-	};
-}
-fit.fit();
-// Same terminal setup the native host sends: hide the cursor, no autowrap.
-term.write("\x1b[?25l\x1b[?7l");
-// ghostty-web makes its element contenteditable with a hidden textarea and
-// focuses it, which raises the on-screen keyboard on phones. The game reads
-// keys itself, so make those elements inert and never focusable.
-function disarmTextInput() {
-	for (const el of [container, ...container.querySelectorAll("[contenteditable], textarea, input")]) {
-		el.removeAttribute("contenteditable");
-		el.setAttribute("tabindex", "-1");
-		el.setAttribute("inputmode", "none");
-		if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") el.readOnly = true;
-		if (el === document.activeElement) el.blur();
-	}
-}
-disarmTextInput();
-new MutationObserver(disarmTextInput).observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ["contenteditable"] });
+const { term, fit } = await openTerminal(container, { fontSize: fontSize() });
 
 const wasm = await (await fetch("./pinterm.wasm")).arrayBuffer();
 // Saved high scores live in localStorage; the self-playing demo never saves.
@@ -90,21 +44,7 @@ let firstFrame = true;
 const eventLog = [];
 
 // Audio: schedule each frame's samples back-to-back on one timeline.
-let audio = null;
-let audioTime = 0;
-function playSamples(samples) {
-	if (!audio || audio.state !== "running" || samples.length === 0) return;
-	const buffer = audio.createBuffer(1, samples.length, SAMPLE_RATE);
-	const data = buffer.getChannelData(0);
-	for (let i = 0; i < samples.length; i++) data[i] = samples[i] / 32768;
-	const source = audio.createBufferSource();
-	source.buffer = buffer;
-	source.connect(audio.destination);
-	const lead = 0.04;
-	if (audioTime < audio.currentTime + 0.005 || audioTime > audio.currentTime + 0.25) audioTime = audio.currentTime + lead;
-	source.start(audioTime);
-	audioTime += buffer.duration;
-}
+const audio = createAudio();
 
 function queue(bytes) {
 	if (bytes) pending.push(bytes);
@@ -170,7 +110,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) sendT
 // iOS grants audio permission only at the end of a gesture, and suspends the
 // context after backgrounding, so every completed gesture retries resume().
 for (const name of ["touchend", "pointerup", "click", "keydown"]) {
-	addEventListener(name, () => { if (audio && audio.state !== "running") audio.resume().catch(() => {}); }, { capture: true, passive: true });
+	addEventListener(name, audio.resume, { capture: true, passive: true });
 }
 
 async function restart() {
@@ -221,7 +161,7 @@ function tick(now) {
 	const nowUs = demo ? demoFrame * 1e6 / 60 : now * 1000;
 	const out = game.frame(nowUs, size.cols, size.rows, flags, input);
 	term.write(out.bytes);
-	playSamples(out.samples);
+	audio.playSamples(out.samples);
 	if (out.save.length) scoreStore.write(out.save);
 	if (out.log) {
 		const lines = out.log.trim().split("\n");
@@ -241,10 +181,9 @@ function begin() {
 		overlay.hidden = true;
 		setTimeout(() => document.body.classList.add("playing"), 6000);
 		try {
-			audio = new (globalThis.AudioContext ?? globalThis.webkitAudioContext)();
-			audio.resume();
+			audio.enable().catch(() => {});
 		} catch {
-			audio = null;
+			// Web Audio unavailable. The game remains playable.
 		}
 		requestAnimationFrame(tick);
 	}
