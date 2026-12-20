@@ -56,3 +56,4 @@ Completed PLAN.md items retired by plan-retire, oldest retirement first.
 
 - [x] [Recently completed] macOS host portability and arm64mac/x64mac targets; --about names the OS (3078199). (done 2026-10-13 22:05 EDT)
 - [x] [Recently completed] macOS in CI: Linux cross-build tested on a Mac with a byte-for-byte differential (a419825). (done 2026-10-14 10:15 EDT)
+- [x] [Recently completed] macOS audio through CoreAudio (45e5ad7); listened to on a Mac 2026-10-14. (done 2026-10-14 10:18 EDT)
