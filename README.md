@@ -4,9 +4,9 @@
 
 Play five pinball tables in your terminal or browser. Build a freight train, thread a wormhole or light the lock for two-ball multiball. Each table has its own synthesized sound effects. Hit the center bumper on Neon Classic for your first 100 points.
 
-[![A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three.](docs/terminal.png)](https://pmarreck.github.io/pinterm/)
+[Play in the interactive README](https://pmarreck.github.io/pinterm/README.html) · [Play full screen](https://pmarreck.github.io/pinterm/) · [Watch a seeded game](https://pmarreck.github.io/pinterm/?demo&seed=7)
 
-[Play full screen](https://pmarreck.github.io/pinterm/) · [Watch a seeded game](https://pmarreck.github.io/pinterm/?demo&seed=7)
+[![A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three.](docs/terminal.png)](https://pmarreck.github.io/pinterm/)
 
 ## Play in a terminal
 
