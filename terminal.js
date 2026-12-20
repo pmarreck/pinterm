@@ -2,8 +2,9 @@
 import { Ghostty, Terminal, FitAddon } from "./vendor/ghostty-web.js";
 import { drawCellGlyph, GLYPHS, snapRect } from "./glyphs.js";
 
-export async function openTerminal(container, options) {
+export async function openTerminal(container, options, signal) {
 	const ghostty = await Ghostty.load("./vendor/ghostty-vt.wasm");
+	if (signal.aborted) return;
 	const term = new Terminal({
 		ghostty,
 		...options,
@@ -49,6 +50,7 @@ export async function openTerminal(container, options) {
 		}
 	}
 	disarmTextInput();
-	new MutationObserver(disarmTextInput).observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ["contenteditable"] });
-	return { term, fit };
+	const observer = new MutationObserver(disarmTextInput);
+	observer.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ["contenteditable"] });
+	return { term, fit, dispose() { observer.disconnect(); term.dispose(); } };
 }

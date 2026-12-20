@@ -2,16 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="pinterm-build" content="f68154452b68">
-<title>pinterm</title>
+<meta name="pinterm-build" content="bcbc77185d86">
+<title>pinterm · Full-screen pinball</title>
+<link rel="icon" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="canonical" href="https://pmarreck.github.io/pinterm/">
+<meta property="og:title" content="pinterm · Full-screen pinball">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pmarreck.github.io/pinterm/">
+<meta property="og:description" content="Play five pinball tables in your terminal or browser.">
+<meta property="og:image" content="https://pmarreck.github.io/pinterm/terminal.png">
+<meta property="og:image:width" content="1232">
+<meta property="og:image:height" content="992">
+<meta property="og:image:alt" content="A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pinterm · Full-screen pinball">
+<meta name="twitter:description" content="Play five pinball tables in your terminal or browser.">
+<meta name="twitter:image" content="https://pmarreck.github.io/pinterm/terminal.png">
+<meta name="twitter:image:alt" content="A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three.">
 <meta name="description" content="Top-down terminal pinball: a Roc game core compiled to WebAssembly, rendered by libghostty, with synthesized sound.">
 <style>
 	:root { color-scheme: dark; }
 	html, body { margin: 0; height: 100%; background: #07050e; color: #c9c3e6; font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
-	/* A game, not a document. iOS honours only the prefixed properties; without
-	   them a long press selects the page and raises the system callout. */
+	/* iOS needs the prefixed properties to prevent selection and the system
+	   callout during a long press on a flipper. */
 	html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; overscroll-behavior: none; }
 	/* The terminal never receives pointer input, so its hidden text input can
 	   never be focused by a tap (that is what raised the on-screen keyboard). */
@@ -19,33 +35,46 @@
 	#touch { position: absolute; inset: 0; touch-action: none; }
 	.hint { position: absolute; z-index: 1; bottom: 30px; padding: 0.5em 0.8em; border: 1px dashed rgba(255, 79, 216, 0.5); border-radius: 12px; background: rgba(7, 5, 14, 0.85); color: rgba(255, 242, 168, 0.75); font-size: 13px; pointer-events: none; display: none; transition: opacity 1.5s; }
 	/* Hints fade once play has started; the start overlay explains them too. */
-	.playing .hint { opacity: 0; }
+	.playing .hint { animation: fade 1.5s 6s forwards; }
+ @keyframes fade { to { opacity: 0; } }
 	.hint.left { left: 10px; }
 	.hint.right { right: 10px; }
 	.hint.stroke { bottom: auto; top: 38%; left: 50%; transform: translateX(-50%); border-color: rgba(0, 229, 255, 0.4); }
 	@media (pointer: coarse) { .hint { display: block; } }
 	#start { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6em; background: rgba(7, 5, 14, 0.88); cursor: pointer; text-align: center; padding: 16px; }
 	#start[hidden] { display: none; }
-	#start h1 { margin: 0; font-size: 2.6em; letter-spacing: 0.35em; background: linear-gradient(90deg, #ff2a8a, #ffd23f, #9dff00, #00e5ff, #b44dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+	#start .title { margin: 0; font-size: 2.6em; letter-spacing: 0.35em; background: linear-gradient(90deg, #ff2a8a, #ffd23f, #9dff00, #00e5ff, #b44dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 	#start .go { color: #fff2a8; font-size: 1.2em; }
 	#start .keys { color: #8a83b0; }
 	footer { position: absolute; z-index: 1; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 11px; color: #4a4470; pointer-events: none; }
 	footer a { color: #6a6390; pointer-events: auto; }
+ #board{position:absolute;inset:0}
+ #board:focus-visible{outline:1px solid #67f5e1;outline-offset:-2px}
+ #start{width:100%;height:100%;border:none;font:inherit;overflow:auto}
+ #start:hover .go,#start:focus-visible .go{color:#67f5e1;text-decoration:underline}
+ #start .title{font-weight:900}
+ #start .keys,footer,footer a{color:#bdb6d8}
+ footer{background:#07050e;bottom:0}
+ footer a{padding:3px}
+ a,button{cursor:pointer}a:hover{color:#67f5e1}
+ a:focus-visible,button:focus-visible{outline:3px solid #ffcf70;outline-offset:-3px}
+ #diag{position:fixed;top:0;left:0;z-index:10;margin:0;padding:.3rem .5rem;pointer-events:none;font:600 11px/1.3 ui-monospace,monospace;color:#c8f7d0;background:#000c;white-space:pre-wrap}
+ #fallback{position:absolute;inset:0;overflow:auto;z-index:3;padding:1em;background:#0e0c19;text-align:center;user-select:text;touch-action:pan-y}
+ #fallback img{display:block;margin:auto;max-width:100%;max-height:60vh}
+ #fallback a,#fallback button{font:inherit;color:#67f5e1;padding:10px}
+ @media(max-width:480px){#start{font-size:13px}#terminal{bottom:40px}footer{font-size:10px}}
 </style>
 </head>
 <body>
-<div id="terminal"></div>
-<div id="touch"></div>
-<div class="hint left">&#9664; left flipper</div>
-<div class="hint right">right flipper &#9654;</div>
-<div class="hint stroke">&#8595; swipe down to launch</div>
-<div id="start">
-	<h1>PINTERM</h1>
-	<div class="go">Tap, click or press any key to play (with sound)</div>
-	<div class="keys">z / &larr; left flipper &nbsp; / / &rarr; right flipper &nbsp; space plunger &nbsp; t nudge &nbsp; p pause &nbsp; m mute &nbsp; h help</div>
-	<div class="keys">Touch: lower corners are the flippers; swipe down to pull the plunger (farther = harder)</div>
+<div id="pin-app" data-page="game">
+<main id="fallback">
+<h1>pinterm</h1>
+<img src="./terminal.png" alt="A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three.">
+<p>Full-screen play requires JavaScript and WebAssembly. Here’s a replay frame from the terminal game.</p>
+<a href="./README.html#native">Play in a terminal</a> · <a href="./licenses/">Licenses</a>
+</main>
 </div>
-<footer>Roc game core in WebAssembly &middot; rendered by <a href="https://github.com/coder/ghostty-web">ghostty-web</a> (libghostty) &middot; <a href="https://github.com/pmarreck/pinterm">source</a> &middot; <a href="licenses/">licenses</a></footer>
+<script src="./elm.min.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -48,7 +48,20 @@ kbd{border:1px solid #645b79;box-shadow:0 2px #645b79;border-radius:5px;padding:
 .tips p{font-size:16px;line-height:1.9;margin:6px 0}
 #cabinet{background:linear-gradient(140deg,#29233e,#181529);border:1px solid #554967;border-radius:24px;padding:14px;box-shadow:0 14px 0 #07060c,0 20px 60px #080511}
 button,select{border:1px solid #5b536e;border-radius:9px;background:#211d34;color:var(--ink);min-height:44px;padding:6px 10px;font-size:14px}
-button,select,summary{cursor:pointer}
+a,button:enabled,select:enabled,summary,summary *{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+summary{padding:12px 4px;border-radius:6px}
+summary:hover,summary:focus-visible,details[open]>summary{color:var(--cyan);background:#211d34}
+details[open]>summary{box-shadow:inset 0 -2px var(--cyan)}
+#terminal{position:relative;display:block}
+#fallback a{display:inline-block;margin:10px}
+.seed{margin-top:8px;border-top:1px solid var(--line)}
+.seed summary{font:14px var(--mono);color:var(--cyan)}
+.seed label{display:block;margin:.6em 0}
+.seed form{font-size:14px}
+.seed input{font:16px var(--mono);width:calc(100% - 112px);border:1px solid #62597f;border-radius:8px;padding:10px;margin-right:8px;background:#0e0c19;color:white}
+.seed p{color:#ffaecc;overflow-wrap:anywhere}
+#board:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 button:hover,select:hover,button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
 button:active{transform:translateY(2px)}
 :focus-visible{outline:3px solid #ffcf70;outline-offset:3px}
@@ -99,6 +112,25 @@ footer{margin-top:48px;border-top:1px solid var(--line)}
  .brand{letter-spacing:0;gap:4px}
 }
 @media(max-width:390px){header nav a:first-child{display:none}}
+@media(max-width:380px){
+ .strip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+ .strip select{grid-column:1/-1;width:100%;min-height:36px}
+ .strip button{min-height:36px}
+ .note{font-size:10px}
+ #terminal{width:min(100%,33svh)}
+ .controls button{font-size:13px;padding:3px}
+ #native>div,figure{max-width:100%}
+}
+@media(min-width:1800px){
+ header,main,footer{width:min(2760px,94%)}
+ main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 3%;align-items:start}
+ .hero{grid-column:1;grid-row:1;grid-template-columns:44% 52%;gap:4%}
+ #native{grid-column:1;grid-row:2}
+ #guide{grid-column:2;grid-row:1/3;max-height:calc(100svh - 120px);overflow:auto;scrollbar-gutter:stable;position:sticky;top:20px;border-left:1px solid var(--line);padding:0 22px;margin:32px auto 0}
+ .intro,.tips,#native>div{max-width:65ch}
+ #terminal{width:min(100%,47svh)}
+ .strip button,.strip select,.controls button{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -122,28 +154,12 @@ footer{margin-top:48px;border-top:1px solid var(--line)}
 </div>
 </div>
 <section id="cabinet" aria-label="Playable pinball">
+<div id="pin-app" data-page="guide">
 <div id="fallback">
 <img src="./terminal.png" alt="A ball rebounds from the flashing center bumper on Neon Classic. The terminal shows 100 points on ball one of three.">
 <p id="status">The live game needs JavaScript and WebAssembly. You can also <a href="#native">play in your terminal</a>.</p>
 </div>
-<div id="screen" hidden>
-<div class="strip">
-<select id="table" aria-label="Start a new game on this table">
-<option>Neon Classic</option> <option>Orbital</option> <option>Iron Horse</option> <option>Graveyard</option> <option>Clockwork</option>
-</select>
-<button id="sound" aria-pressed="false">Sound off</button>
-<button id="pause" aria-pressed="false">Pause</button>
-<button id="reset">Reset</button>
-</div>
-<div id="board" tabindex="0" role="application" aria-label="Pinball. Hold Space to launch, Z and slash to flip, P to pause, M for sound.">
-<div id="terminal" inert aria-hidden="true"></div>
-</div>
-<div class="controls">
-<button id="left" data-key="z" aria-label="Left flipper">◀ Left</button>
-<button id="launch" data-key=" ">Launch</button>
-<button id="right" data-key="/" aria-label="Right flipper">Right ▶</button>
-</div>
-<div class="note"><span>Hold to pull · Release to fire</span> <a href="./">Full screen ↗</a></div>
+<div id="screen" hidden></div>
 </div>
 </section>
 </div>
@@ -170,6 +186,7 @@ footer{margin-top:48px;border-top:1px solid var(--line)}
 <h2 id="full-browser-game">Full browser game</h2>
 <p>Play at <strong><a href="https://pmarreck.github.io/pinterm/">https://pmarreck.github.io/pinterm/</a></strong>.</p>
 <p><code>nix build .#web</code> (or <code>./build-web</code>) produces a static site in <code>result/</code> (or <code>out/web/</code>). Serve it with any static file server and open <code>index.html</code>. Use <code>?seed=N</code> for a repeatable game, <code>?table=N</code> to open on a given table (0 to 4) and <code>?demo</code> for a self-playing attract mode.</p>
+<p>The <a href="https://pmarreck.github.io/pinterm/README.html">interactive README</a> starts on Neon Classic with seed 7. Open <strong>Game seed</strong>, enter a whole number from 0 to 9007199254740991 and choose <strong>Play seed</strong>. Copy the resulting URL to share that starting position. <strong>Full screen</strong> carries the selected table and seed into the full game. The guide never reads or writes saved scores. Use the native program for file-based replays, sound capture and the full range of 64-bit seeds.</p>
 <p>On phones and tablets, touch and hold the lower-left or lower-right corner for the flippers, and swipe down anywhere else to pull the plunger; a longer swipe (about a third of the screen) launches harder. Between games, swipe left or right to change tables. A firm bump of the device nudges the table; iOS asks for motion permission after the first touch. In portrait the table fills the screen with a compact score bar on top.</p>
 <h3 id="controls">Controls</h3>
 <table>
@@ -342,11 +359,12 @@ src/Input.roc         byte/escape-sequence/kitty-protocol decoder
 src/Render.roc        half-block rasterizer, panel, color fallbacks, diff encoder
 src/Audio.roc         chiptune voices and mixer
 web/platform/         browser platform: wasm32 host, boxed state, output buffers
-web/site/             page shell: ghostty-web terminal, keys, Web Audio</code></pre>
+web/elm/              browser interface, key and gesture handling, Elm tests
+web/site/             WASM bridge, ghostty-web terminal and device adapters</code></pre>
 <p>Everything above the C host is a pure function. Each frame, <code>Loop.frame</code> takes the previous state and the host's tick packet and returns the next state, the bytes to draw, the audio samples and log lines. Because of that, nearly everything is tested without a terminal.</p>
 <p>The Roc compiler is pinned to upstream revision <code>1a4df199</code> through <code>flake.nix</code>, with a small patch: readonly data that holds pointers is emitted as an ELF RELRO section, which the native linker requires.</p>
 <h2 id="the-browser-build">The browser build</h2>
-<p>The Roc core is compiled a second time, for <code>wasm32</code>, against a small web platform (<code>web/platform/</code>): a freestanding C host with a free-list allocator and buffers that JavaScript reads and writes. JavaScript keeps the game state between animation frames and calls the same <code>Loop.frame</code> the terminal build uses. <a href="https://github.com/coder/ghostty-web">ghostty-web</a>, Ghostty's terminal emulator compiled to WebAssembly, displays the ANSI output. The core's PCM plays through Web Audio. Browsers report real key releases, so the page sends the same kitty-protocol release sequences a capable terminal would, and the flippers follow your fingers exactly.</p>
+<p>The Roc core is compiled a second time, for <code>wasm32</code>, against a small web platform (<code>web/platform/</code>): a freestanding C host with a free-list allocator and buffers that JavaScript reads and writes. Elm drives the frame clock, inputs and page state. The WebAssembly module holds the game state and runs the same <code>Loop.frame</code> the terminal build uses. <a href="https://github.com/coder/ghostty-web">ghostty-web</a>, Ghostty's terminal emulator compiled to WebAssembly, displays the ANSI output. The core's PCM plays through Web Audio. Browsers report real key releases, so the page sends the same kitty-protocol release sequences a capable terminal would, and the flippers follow your fingers exactly.</p>
 <p>The site is published to GitHub Pages from the <code>gh-pages</code> branch by <code>./deploy-web</code>. It builds <code>.#web</code> with Nix from a clean checkout whose <code>HEAD</code> is already on <code>origin/yolo</code>, records that source commit in the deploy commit, and does nothing if the site is unchanged.</p>
 <p>The test suite replays the same seeded input through the native terminal host and through the WebAssembly module under Node.js, and requires identical event logs and identical frame bytes. It also loads the built page in headless Chromium and plays it with real keyboard events.</p>
 <h2 id="reproduce-the-terminal-frame">Reproduce the terminal frame</h2>
@@ -360,6 +378,7 @@ web/site/             page shell: ghostty-web terminal, keys, Web Audio</code></
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./test</span> <span class="at">--rebuild</span>   <span class="co"># force the optimized build</span></span></code></pre></div>
 <p><code>./test</code> runs:</p>
 <ul>
+<li>optimized Elm compilation, formatting, gesture and protocol tests, and elm-review</li>
 <li>the Roc expectations (physics, game flow, input decoding, rendering, audio synthesis and the per-frame loop);</li>
 <li>CLI checks;</li>
 <li>headless scripted replays that play to game over and must reproduce the same event log from the same seed;</li>
@@ -370,12 +389,13 @@ web/site/             page shell: ghostty-web terminal, keys, Web Audio</code></
 <p>Continuous integration runs on Mechatron Prime CI, a self-hosted Nix build service. For every push it builds the Linux and web packages, runs <code>./test --prebuilt</code> against those packages (<code>checks.x86_64-linux.test</code>), and runs <code>tests/platform/suite</code> on a Mac against the cross-compiled macOS binary (<code>checks.aarch64-darwin.test</code>) and under Wine against the Windows x86_64 binary (<code>checks.x86_64-linux.windows</code>). That suite runs every test of the finished binary (the pseudo-terminal sessions only on the Mac) and a differential that requires each build to reproduce the Linux build's event log, frames and audio exactly. The Windows arm64 binary is built on every push but not run.</p>
 <p>The tests check that the game works. Whether it is fun to play and the sound is pleasant still takes a human player.</p>
 <h2 id="license">License</h2>
-<p>MIT. See <a href="https://github.com/pmarreck/pinterm/blob/yolo/LICENSE">LICENSE</a>. The native and web packages also include the license of Roc (UPL 1.0, for compiler builtins linked into the game), and the web site includes ghostty-web's MIT license.</p>
+<p>MIT. See <a href="https://github.com/pmarreck/pinterm/blob/yolo/LICENSE">LICENSE</a>. The native and web packages also include the license of Roc (UPL 1.0, for compiler builtins linked into the game), and the web site includes ghostty-web's MIT license and the Elm package notices.</p>
 
 </details>
 </article>
 </main>
 <footer><a href="#cabinet">Back to the table ↑</a><a href="./licenses/">Game and runtime licenses</a></footer>
+<script src="./elm.min.js"></script>
 <script type="module" src="./guide.js"></script>
 </body>
 </html>

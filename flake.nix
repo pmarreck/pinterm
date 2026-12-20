@@ -13,6 +13,7 @@
         test -s index.html
         test -s licenses/index.html
         timeout 90 node .checks/browser.mjs . guide
+        timeout 120 node .checks/browser.mjs . pages
         touch "$out"
       '';
     };
