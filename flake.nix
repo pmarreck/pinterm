@@ -39,10 +39,17 @@
             let base = baseNameOf path; in
             !(builtins.elem base [ "result" "out" ".agent-work" "inbox" ".git" ]);
         };
+        # A change to the manual or browser controls must not invalidate
+        # every optimized native build. Checks still see the whole source.
+        compileSources = files: pkgs.lib.fileset.toSource {
+          root = ./.;
+          fileset = pkgs.lib.fileset.unions ([ ./src ./tools/roc-glue ] ++ files);
+        };
+        nativeSrc = compileSources [ ./build ./host ./platform ./LICENSE ];
         pinterm = pkgs.stdenvNoCC.mkDerivation ({
           pname = "pinterm";
           version = "0.1.0";
-          inherit src;
+          src = nativeSrc;
           nativeBuildInputs = buildTools ++ [ rocToolchain pkgs.makeWrapper ];
           buildPhase = ''
             export HOME=$TMPDIR
@@ -73,7 +80,7 @@
         crossBuild = { target, exe, description }: pkgs.stdenvNoCC.mkDerivation ({
           pname = "pinterm-${target}";
           version = "0.1.0";
-          inherit src;
+          src = nativeSrc;
           nativeBuildInputs = buildTools ++ [ rocToolchain ];
           buildPhase = ''
             export HOME=$TMPDIR
@@ -99,18 +106,28 @@
           source ${./tests/lib/reference_replay.sh}
           reference_replay ${pinterm}/bin/pinterm $out
         '';
-        # Static browser build: Roc core as WebAssembly + ghostty-web renderer.
-        web = pkgs.stdenvNoCC.mkDerivation ({
-          pname = "pinterm-web";
+        wasm = pkgs.stdenvNoCC.mkDerivation ({
+          pname = "pinterm-wasm";
           version = "0.1.0";
-          inherit src;
+          src = compileSources [ ./web/platform ./nix/wasm.sh ];
           nativeBuildInputs = buildTools ++ [ rocToolchain ];
           buildPhase = ''
             export HOME=$TMPDIR
             export ZIG_GLOBAL_CACHE_DIR=$TMPDIR/zig-cache
             export ROC_CACHE_DIR=$TMPDIR/roc-cache
-            bash ./build-web --out "$PWD/site"
+            bash nix/wasm.sh
           '';
+          dontInstall = true;
+          dontFixup = true;
+        } // rocEnv);
+        # Static browser build: Roc core as WebAssembly + ghostty-web renderer.
+        web = pkgs.stdenvNoCC.mkDerivation ({
+          pname = "pinterm-web";
+          version = "0.1.0";
+          inherit src;
+          PINTERM_WASM = wasm;
+          nativeBuildInputs = [ pkgs.nodejs pkgs.pandoc pkgs.gnused ];
+          buildPhase = ''bash ./build-web --out "$PWD/site"'';
           installPhase = "cp -r site $out";
           meta.description = "pinterm playable in a web browser";
         } // rocEnv);
@@ -119,7 +136,7 @@
         packages = pkgs.lib.optionalAttrs rocSupported {
           default = pinterm;
           inherit pinterm;
-          inherit web;
+          inherit web wasm;
           roc = rocToolchain;
           pinterm-aarch64-macos = pintermMacos;
           pinterm-x86_64-windows = pintermWindows;
@@ -190,6 +207,8 @@
             version = "0.1.0";
             inherit src;
             nativeBuildInputs = buildTools ++ testTools ++ [ rocToolchain ];
+            # Chromium has no system font configuration in the sandbox.
+            FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ pkgs.dejavu_fonts.minimal ]; };
             buildPhase = ''
               export HOME=$TMPDIR
               export ZIG_GLOBAL_CACHE_DIR=$TMPDIR/zig-cache
@@ -211,7 +230,7 @@
         };
 
         devShells.default = pkgs.mkShell ({
-          packages = buildTools ++ testTools ++ pkgs.lib.optionals rocSupported [ rocToolchain ];
+          packages = buildTools ++ testTools ++ pkgs.lib.optionals rocSupported [ rocToolchain pkgs.pandoc ];
         } // pkgs.lib.optionalAttrs rocSupported rocEnv);
       });
 }

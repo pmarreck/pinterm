@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pinterm · Play terminal pinball</title>
+<meta name="description" content="@@DESCRIPTION@@">
+<link rel="icon" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="canonical" href="@@URL@@README.html">
+<meta property="og:title" content="pinterm · Play terminal pinball">
+<meta property="og:type" content="website">
+<meta property="og:url" content="@@URL@@README.html">
+<meta property="og:description" content="@@DESCRIPTION@@">
+<meta property="og:image" content="@@URL@@terminal.png">
+<meta property="og:image:width" content="1232">
+<meta property="og:image:height" content="992">
+<meta property="og:image:alt" content="@@ALT@@">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pinterm · Play terminal pinball">
+<meta name="twitter:description" content="@@DESCRIPTION@@">
+<meta name="twitter:image" content="@@URL@@terminal.png">
+<meta name="twitter:image:alt" content="@@ALT@@">
+<script type="application/json" id="frontmatter">@@META@@</script>
+<style>
+:root{color-scheme:dark;--ink:#fbf4dc;--cyan:#67f5e1;--pink:#ff659d;--line:#393549;--mono:"Berkeley Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0c19;color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+header,main,footer{width:min(1120px,92%);margin:auto}
+header,footer,.strip,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header,footer{padding:18px 0;font:14px var(--mono)}
+header{border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:.14em;text-transform:uppercase}
+a{color:var(--cyan);text-underline-offset:.22em}
+a:hover{color:white}
+nav a,header a{text-decoration:none}
+nav{gap:26px}
+.hero{display:grid;grid-template-columns:1fr 44%;gap:6%;align-items:center;padding:clamp(20px,4vh,56px) 0}
+.hero>*{min-width:0}
+h1{margin:8px 0 26px;font:italic 1000 clamp(72px,9vw,119px)/.98 system-ui,sans-serif;letter-spacing:-.079em;text-shadow:-3px 4px 0 #ca346e,-6px 8px 0 #592456}
+h1 span{color:var(--cyan)}
+.eyebrow,figcaption,footer,.note{font:13px/1.5 var(--mono);color:#bfb8d5}
+.eyebrow{color:var(--pink);letter-spacing:.15em;text-transform:uppercase}
+.intro{font-size:clamp(17px,1.55vw,21px);max-width:46ch}
+.dashes{height:6px;display:block;width:120px;transform:skew(-25deg);background:repeating-linear-gradient(to right,var(--pink) 0 12px,transparent 12px 16px);margin:28px 0}
+kbd,code,pre,button,select{font-family:var(--mono)}
+kbd{border:1px solid #645b79;box-shadow:0 2px #645b79;border-radius:5px;padding:.15em .5em;background:#201c34;color:#fff}
+.tips p{font-size:16px;line-height:1.9;margin:6px 0}
+#cabinet{background:linear-gradient(140deg,#29233e,#181529);border:1px solid #554967;border-radius:24px;padding:14px;box-shadow:0 14px 0 #07060c,0 20px 60px #080511}
+button,select{border:1px solid #5b536e;border-radius:9px;background:#211d34;color:var(--ink);min-height:44px;padding:6px 10px;font-size:14px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover,button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #ffcf70;outline-offset:3px}
+.strip,.controls{gap:6px}
+select{flex:1;min-width:0}
+#board{background:#07050e;border-radius:10px;margin:12px 0;display:grid;place-items:center;overflow:hidden;position:relative}
+#board:focus{outline:1px solid #67f5e172}
+#terminal{width:min(100%,40svh);aspect-ratio:7/10;overflow:hidden;pointer-events:none}
+#terminal canvas{width:100%!important;height:100%!important;display:block}
+.controls button{flex:1;min-height:52px;font-weight:bold;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px #080711}
+.controls #launch{background:#ffcb69;color:#1c142a}
+.controls #left,.controls #right{color:var(--cyan);background:#29253f}
+.note{display:flex;justify-content:space-between;margin:16px 3px 0;gap:8px}
+img{max-width:100%;height:auto}
+#native{border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 46%;align-items:center;gap:5%;padding:54px 0;margin:28px 0 42px}
+h2,h3{line-height:1.15;letter-spacing:-.035em;margin:1.5em 0 .5em}
+h2{font-size:clamp(28px,4vw,42px)}
+#native h2{margin-top:10px}
+figure{margin:0}
+figure img,#fallback img{border-radius:10px}
+pre{padding:16px;background:#07050e;border-left:3px solid var(--cyan);font-size:14px;overflow:auto;color:#eae5fd}
+#native pre{white-space:pre-wrap;color:var(--cyan)}
+article,#native>div{min-width:0;overflow-wrap:anywhere}
+article{max-width:820px;margin:auto;color:#ded9ed}
+article h2,article h3,summary{color:var(--ink)}
+article h3{font-size:25px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 6px}
+th{color:var(--cyan)}
+td:first-child{width:23%}
+summary{font-weight:bold;font-size:22px}
+footer{margin-top:48px;border-top:1px solid var(--line)}
+@media(max-width:800px){
+ header{padding:10px 0;font-size:12px}nav{gap:12px}
+ .hero,#native{display:flex;flex-direction:column;gap:20px}
+ .hero{padding:16px 0}
+ .copy{display:contents}
+ h1{font-size:56px;margin:0 0 4px}
+ #cabinet{width:min(100%,460px);padding:10px;order:1;border-radius:18px}
+ .intro,.tips{order:2;width:100%}
+ .copy .eyebrow,.dashes{display:none}
+ #terminal{width:min(100%,38svh)}
+ .strip button,.strip select{font-size:12px;padding:4px}
+ .controls button{font-size:14px;padding:4px;min-height:46px}
+ .note{font-size:11px}
+ #native{padding:30px 0}
+ table,pre{font-size:13px}td,th{padding:7px 3px}
+ .brand{letter-spacing:0;gap:4px}
+}
+@media(max-width:390px){header nav a:first-child{display:none}}
+</style>
+</head>
+<body>
+<header>
+<b class="brand"><img src="./icon.png" width="32" height="32" alt=""> pinterm</b>
+<nav><a href="#native">Terminal</a><a href="#guide">Guide</a><a href="@@REPO@@">GitHub ↗</a></nav>
+</header>
+<main>
+<div class="hero">
+<div class="copy">
+<div class="eyebrow">Five tables &nbsp; / &nbsp; Three balls</div>
+<h1>pin<span>term</span></h1>
+<div class="intro">@@INTRO@@</div>
+<span class="dashes"></span>
+<div class="tips">
+<p>Hold <kbd>Space</kbd> and release to launch.</p>
+<p>Flip with <kbd>Z</kbd> and <kbd>/</kbd> or the arrow keys.</p>
+<p>Press <kbd>T</kbd> to nudge and <kbd>H</kbd> for table rules.</p>
+<p>Changing tables starts a fresh game. Scores stay in this tab.</p>
+</div>
+</div>
+<section id="cabinet" aria-label="Playable pinball">
+<div id="fallback">
+<img src="./terminal.png" alt="@@ALT@@">
+<p id="status">The live game needs JavaScript and WebAssembly. You can also <a href="#native">play in your terminal</a>.</p>
+</div>
+<div id="screen" hidden>
+<div class="strip">
+<select id="table" aria-label="Start a new game on this table">
+<option>Neon Classic</option> <option>Orbital</option> <option>Iron Horse</option> <option>Graveyard</option> <option>Clockwork</option>
+</select>
+<button id="sound" aria-pressed="false">Sound off</button>
+<button id="pause" aria-pressed="false">Pause</button>
+<button id="reset">Reset</button>
+</div>
+<div id="board" tabindex="0" role="application" aria-label="Pinball. Hold Space to launch, Z and slash to flip, P to pause, M for sound.">
+<div id="terminal" inert aria-hidden="true"></div>
+</div>
+<div class="controls">
+<button id="left" data-key="z" aria-label="Left flipper">◀ Left</button>
+<button id="launch" data-key=" ">Launch</button>
+<button id="right" data-key="/" aria-label="Right flipper">Right ▶</button>
+</div>
+<div class="note"><span>Hold to pull · Release to fire</span> <a href="./">Full screen ↗</a></div>
+</div>
+</section>
+</div>
+<section id="native">
+<div>
+<span class="eyebrow">Linux / Nix</span>
+<h2>Play in a terminal</h2>
+<p>With Nix flakes enabled, run this command. Pick a table with the bracket keys and press Space to start.</p>
+<pre><code>@@COMMAND@@</code></pre>
+<p>The browser runs the same Roc game locally in WebAssembly. The <a href="@@REPO@@/blob/yolo/tests/web/web_test">replay tests</a> compare every frame and game event on all five tables.</p>
+</div>
+<figure><a href="./terminal.png"><img src="./terminal.png" width="1232" height="992" alt="@@ALT@@"></a>
+<figcaption>Terminal replay · Neon Classic · Frame 178</figcaption></figure>
+</section>
+<article id="guide">
+<details open><summary>Player and developer reference</summary>
+@@GUIDE@@
+</details>
+</article>
+</main>
+<footer><a href="#cabinet">Back to the table ↑</a><a href="./licenses/">Game and runtime licenses</a></footer>
+<script type="module" src="./guide.js"></script>
+</body>
+</html>

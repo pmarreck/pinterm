@@ -51,3 +51,7 @@ Completed PLAN.md items retired by plan-retire, oldest retirement first.
 - [x] [Recently completed] CI race in roc glue fixed with a private cache per run; tests/cli/glue_test checks it. (done 2026-10-12 15:00 EDT)
 - [x] [Recently completed] Coverage antialiasing in linear light, bumpers crisp (678c0de). (done 2026-10-13 09:10 EDT)
 - [x] [Recently completed] NixOS-WSL build fixed by depending only on printableBinaryZig (7795d42). (done 2026-10-13 11:55 EDT)
+
+## Retired 2026-12-20
+
+- [x] [Recently completed] macOS host portability and arm64mac/x64mac targets; --about names the OS (3078199). (done 2026-10-13 22:05 EDT)

@@ -56,6 +56,9 @@ else
 	echo "deploy-web: $branch -> $commit (source $source_rev)" >&2
 fi
 if [ "$push" = 1 ]; then
+	if [ -f "$site/.push-checks" ] && command -v git-push-evidence >/dev/null; then
+		(cd "$repo" && git-push-evidence --prepare "$branch")
+	fi
 	"${git[@]}" push -q "$remote" "refs/heads/$branch:refs/heads/$branch"
 	echo "deploy-web: pushed $branch to $remote" >&2
 fi

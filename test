@@ -62,7 +62,7 @@ build_stale() {
 web_stale() {
 	[ "$force_build" = 1 ] && return 0
 	[ -s "$PINTERM_WEB/pinterm.wasm" ] || return 0
-	[ -n "$(find src web build-web nix flake.nix flake.lock -newer "$PINTERM_WEB/pinterm.wasm" ! -name "test_*.roc" ! -name TestKit.roc -print -quit 2>/dev/null)" ]
+	[ -n "$(find src web build-web nix flake.nix flake.lock README.md docs/reference.md docs/terminal.png tests/web/browser.mjs tests/web/guide.mjs -newer "$PINTERM_WEB/pinterm.wasm" ! -name "test_*.roc" ! -name TestKit.roc -print -quit 2>/dev/null)" ]
 }
 web_build_step() {
 	if [ "$prebuilt" = 1 ]; then

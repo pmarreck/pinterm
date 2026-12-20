@@ -4,9 +4,6 @@
 # Usage: ./build-web [--out DIR]     Output: DIR (default out/web), a static site.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -z "${PINTERM_ROC:-}" ] || [ -z "${PINTERM_GHOSTTY_WEB:-}" ]; then
-	exec nix develop "$root" -c "$root/build-web" "$@"
-fi
 site="$root/out/web"
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -15,37 +12,22 @@ while [ $# -gt 0 ]; do
 		*) echo "build-web: unknown argument: $1" >&2; exit 2 ;;
 	esac
 done
-jobs="${PINTERM_ROC_JOBS:-4}"
-work="$root/out/web-work"
-# Recompile the wasm core only when a Roc or web-platform input changed;
-# the page assets below are always re-copied.
-wasm_stale() {
-	[ -s "$work/pinterm.wasm" ] || return 0
-	[ -n "$(find "$root/src" "$root/web/platform" "$root/build-web" "$root/flake.lock" \
-		-newer "$work/pinterm.wasm" ! -name 'test_*.roc' ! -name TestKit.roc -print -quit)" ]
-}
-if wasm_stale; then
-	command rm -rf -- "$work"
-	mkdir -p "$work/web/platform/targets/wasm32"
-	cp -r "$root/src" "$work/"
-	cp "$root"/web/platform/*.roc "$root/web/platform/host_web.c" "$work/web/platform/"
-
-	"$PINTERM_ROC" check "$work/src/web_main.roc" --no-cache --jobs="$jobs"
-	bash "$root/tools/roc-glue" "$work/web/platform"
-	zig cc -target wasm32-freestanding -O2 -std=c11 -Wall -Wextra -Werror \
-		-c "$work/web/platform/host_web.c" -o "$work/web/platform/targets/wasm32/host.wasm"
-	"$PINTERM_ROC" build "$work/src/web_main.roc" --target=wasm32 --opt=speed \
-		--jobs="$jobs" --no-cache --output="$work/pinterm.wasm"
-else
-	echo "wasm core up to date ($work/pinterm.wasm)" >&2
+if [ -z "${PINTERM_WASM:-}" ]; then
+	export PINTERM_WASM="$(nix build "$root#wasm" --no-link --print-out-paths)"
+	[ -s "$PINTERM_WASM/pinterm.wasm" ] || exit 1
+	exec nix develop "$root" -c "$root/build-web" --out "$site"
 fi
+work="${PINTERM_WASM:?}"
+case "$site" in /*) ;; *) site="$PWD/$site" ;; esac
 
 command rm -rf -- "$site"
 mkdir -p "$site/vendor" "$site/licenses"
 install -m644 "$root/web/site/index.html" "$root/web/site/app.js" "$root/web/site/pinterm-core.js" "$root/web/site/touch-controls.js" "$root/web/site/shake.js" "$root/web/site/glyphs.js" "$root/web/site/score-storage.js" "$site/"
+install -m644 "$root/web/site/terminal.js" "$root/web/site/audio.js" "$root/web/site/guide.js" "$root/docs/terminal.png" "$root/web/site/icon.png" "$site/"
+(cd "$root" && node web/generate.mjs "$site")
 install -m644 "$work/pinterm.wasm" "$site/pinterm.wasm"
 # Content-addressed build id: changes whenever a script or the core changes.
-build_id="$(cd "$site" && cat app.js pinterm-core.js touch-controls.js shake.js glyphs.js score-storage.js pinterm.wasm | sha256sum | cut -c1-12)"
+build_id="$(cd "$site" && cat app.js terminal.js audio.js guide.js pinterm-core.js touch-controls.js shake.js glyphs.js score-storage.js pinterm.wasm | sha256sum | cut -c1-12)"
 printf '%s\n' "$build_id" >"$site/build-id.txt"
 sed -i "s|<meta name=\"pinterm-build\" content=\"dev\">|<meta name=\"pinterm-build\" content=\"$build_id\">|" "$site/index.html"
 cp "$PINTERM_GHOSTTY_WEB"/dist/*.js "$site/vendor/"
@@ -64,5 +46,9 @@ cat >"$site/licenses/index.html" <<'HTML'
 <li><a href="Roc-UPL.txt">Roc</a> (UPL 1.0), compiler builtins linked into pinterm.wasm</li>
 </ul>
 HTML
+install -m644 "$root/web/pages.nix" "$site/flake.nix"
+mkdir -p "$site/.checks"
+install -m644 "$root/tests/web/browser.mjs" "$root/tests/web/guide.mjs" "$site/.checks/"
+printf "%s\n" checks.x86_64-linux.browser >"$site/.push-checks"
 touch "$site/.nojekyll"
 echo "built web site in $site" >&2

@@ -53,11 +53,17 @@ check "runs glue with the C glue spec on the platform" [ "$args" = "$(printf '%s
 capture env STUB_STATUS=3 "$root/tools/roc-glue" "$dir/plat"
 check "a glue failure is reported" [ "$rc" -eq 3 ]
 
-# Both build scripts generate glue only through the helper.
-for script in build build-web; do
-	check "$script calls tools/roc-glue" grep -q 'tools/roc-glue' "$root/$script"
+# Both compilers must use the isolated helper. The web packaging script
+# consumes the compiled module, so it must never generate bindings itself.
+for script in build nix/wasm.sh; do
+	check "$script calls tools/roc-glue" grep -Fq 'bash "$root/tools/roc-glue"' "$root/$script"
+done
+for script in build nix/wasm.sh build-web; do
 	check "$script does not run roc glue directly" bash -c '! grep -Eq "PINTERM_ROC\"? glue" "$1"' _ "$root/$script"
 done
+check "the wasm derivation runs the isolated compiler script" grep -Fq 'bash nix/wasm.sh' "$root/flake.nix"
+check "site packaging receives the compiled module" grep -Fq 'PINTERM_WASM = wasm;' "$root/flake.nix"
+check "build-web requests the same wasm output" grep -Fq 'nix build "$root#wasm"' "$root/build-web"
 
 command rm -rf -- "$dir"
 finish

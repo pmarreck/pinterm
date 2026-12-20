@@ -11,6 +11,8 @@ site="${PINTERM_WEB:-$root/out/web}"
 dir="$(mktemp -d "${TMPDIR:-/tmp}/pinterm-web.XXXXXX")"
 
 check "site has index.html" [ -s "$site/index.html" ]
+check "site ships a playable README with a static terminal frame" bash -c 'test -s "$1/README.html" && test -s "$1/terminal.png"' _ "$site"
+check "Pages snapshot declares a pinned browser check" bash -c 'test -s "$1/flake.nix" && test -s "$1/flake.lock" && grep -Fxq checks.x86_64-linux.browser "$1/.push-checks"' _ "$site"
 check "site has a 12-hex build id" grep -Eqx "[0-9a-f]{12}" "$site/build-id.txt"
 check "index.html carries the same build id" grep -q "<meta name=\"pinterm-build\" content=\"$(cat "$site/build-id.txt" 2>/dev/null)\">" "$site/index.html"
 check "site has the game core" [ -s "$site/pinterm.wasm" ]
@@ -52,6 +54,8 @@ check "touch, shake, glyph and score-storage unit tests ($(grep -E "^. (pass|fai
 
 # Real browser, real key events.
 if command -v chromium >/dev/null; then
+	capture timeout 90 node "$root/tests/web/browser.mjs" "$site" guide
+	check "interactive README ($err)" [ "$rc" -eq 0 ]
 	capture timeout 90 node "$root/tests/web/browser.mjs" "$site" check
 	check "browser session ran ($err)" [ "$rc" -eq 0 ]
 	check "start overlay shown before input" grep -q '"overlayBefore":false' <<<"$out"

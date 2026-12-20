@@ -3,6 +3,7 @@
 // keyboard events, evaluates page state and captures screenshots.
 // Usage: node browser.mjs SITE_DIR_OR_URL COMMAND...
 //   check            play a scripted session; print JSON evidence
+//   guide [PREFIX]   verify the interactive README and optionally save screenshots
 //   shot OUT.png [N] capture a demo-mode screenshot after gameplay on table N
 import { spawn } from "node:child_process";
 import { writeFileSync, mkdtempSync } from "node:fs";
@@ -13,7 +14,7 @@ import { readFile } from "node:fs/promises";
 import { extname, normalize } from "node:path";
 
 const [siteDir, command, outPath] = process.argv.slice(2);
-const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".txt": "text/plain" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".txt": "text/plain", ".png": "image/png" };
 
 function serve(root) {
 	return new Promise((resolve) => {
@@ -113,7 +114,10 @@ async function key(k, code, type) {
 try {
 	await send("Runtime.enable");
 	await send("Page.enable");
-	if (command === "shot") {
+	if (command === "guide") {
+		const { checkGuide } = await import("./guide.mjs");
+		await checkGuide({base, send, evalPage, key, waitFor, waitForEvent, problems, outPath});
+	} else if (command === "shot") {
 		await send("Page.navigate", { url: `${base}?demo&seed=7&table=${process.argv[5] ?? 0}` });
 		// Capture shortly after a launch so a ball is in play.
 		await waitForEvent(/event launch/, 20000);
